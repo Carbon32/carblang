@@ -73,6 +73,19 @@ After configuring your `PATH`, you should be able to invoke Carblang directly fr
 ```bash
 carblang
 ```
+---
+
+## Running with Docker
+
+If you prefer Docker, the project includes a dedicated script for running the application in a containerized environment.
+
+Execute:
+
+```bash
+bash docker.sh
+```
+
+Before doing so, make sure Docker is installed and running and that the required environment configuration is in place or you can modify the integrated workflow and publish your container on Docker Hub Container Image Library.
 
 ---
 

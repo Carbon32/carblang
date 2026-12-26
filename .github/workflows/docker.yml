@@ -1,0 +1,61 @@
+name: Test and publish Docker image
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image for testing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: carblang:ci
+          push: false
+
+      - name: Run a mounted script
+        run: |
+          test_dir=$(mktemp -d)
+          chmod 755 "$test_dir"
+          printf 'println("valid execution");\n' > "$test_dir/test.crb"
+          docker run --rm --mount "type=bind,source=$test_dir,target=/scripts,readonly" carblang:ci /scripts/test.crb | grep -F "valid execution"
+
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/carblang:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/carblang:${{ github.sha }}
