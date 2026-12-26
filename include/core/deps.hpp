@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <random>
 #include <string>
 #include <cstring>

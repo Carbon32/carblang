@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+build
+**/build
+vsc-extension
+*.vsix
+*.log
+__pycache__
+.env
+.env.*
